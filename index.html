@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Soim - ذا سويم</title>
+    
+    <!-- استدعاء خطوط بيكسل وعربية مربعة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Changa:wght@300;500;700&family=Silkscreen&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* تم تغميق الخلفية لتصبح قريبة من الأسود */
+            --bg-color: #08090c; 
+            /* خلفية البطاقة أكثر سواداً وشفافية */
+            --card-bg: rgba(18, 20, 24, 0.85);
+            
+            --primary-accent: #b3f2dd; /* لون النعناع (شيزوكو) */
+            --secondary-accent: #5faecb; /* أزرق أغمق قليلاً */
+            --text-color: #eeeeee;
+            --text-muted: #888888;
+            --danger-color: #ff6b6b;
+            --glow: 0 0 15px rgba(179, 242, 221, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Changa', sans-serif;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            user-select: none; /* منع تحديد النص لجمالية أكثر */
+        }
+
+        /* الخلفية المتحركة الناعمة */
+        .background-blobs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            filter: blur(80px); /* زيادة التغبيش للنعومة */
+            opacity: 0.4; /* تقليل الشفافية لتناسب الخلفية الداكنة */
+            animation: float 12s infinite ease-in-out;
+        }
+
+        .blob-1 {
+            top: -15%;
+            left: -15%;
+            width: 500px;
+            height: 500px;
+            background: var(--primary-accent);
+            animation-delay: 0s;
+        }
+
+        .blob-2 {
+            bottom: -15%;
+            right: -15%;
+            width: 450px;
+            height: 450px;
+            background: #4a6fa5;
+            animation-delay: -6s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, -40px) scale(1.15); }
+        }
+
+        /* الحاوية الرئيسية */
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 15px 50px 0 rgba(0, 0, 0, 0.6);
+            text-align: center;
+            transform: translateY(30px);
+            opacity: 0;
+            animation: fadeUp 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* العنوان */
+        .header h1 {
+            font-family: 'Silkscreen', 'Changa', cursive;
+            font-size: 2rem;
+            line-height: 1.4;
+            color: var(--primary-accent);
+            text-shadow: var(--glow);
+            margin-bottom: 5px;
+            letter-spacing: 1.5px;
+        }
+        
+        .header h1 span {
+            font-family: 'Changa', sans-serif;
+            font-weight: 700;
+            display: block;
+            font-size: 1.4rem;
+            color: #fff;
+            margin-top: 2px;
+            letter-spacing: 0;
+        }
+
+        .divider {
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-accent), transparent);
+            margin: 25px auto 45px auto;
+            border-radius: 2px;
+            opacity: 0.8;
+        }
+
+        /* قائمة القوانين */
+        .rules-list {
+            list-style: none;
+            text-align: right;
+            padding: 0 5px;
+        }
+
+        .rule-item {
+            background: rgba(0, 0, 0, 0.2);
+            margin-bottom: 16px;
+            padding: 18px 20px;
+            border-radius: 14px;
+            border-right: 2px solid rgba(179, 242, 221, 0.3);
+            transition: all 0.4s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: slideIn 0.6s forwards;
+        }
+
+        .rule-item:hover {
+            background: rgba(179, 242, 221, 0.05);
+            border-right-color: var(--primary-accent);
+            transform: translateX(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .rule-number {
+            font-family: 'Silkscreen', cursive;
+            color: var(--secondary-accent);
+            font-size: 1.1rem;
+            min-width: 25px;
+            padding-top: 2px;
+        }
+
+        .rule-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            font-weight: 400;
+            color: #ddd;
+        }
+
+        .warning-text {
+            color: var(--danger-color);
+            font-weight: 500;
+        }
+
+        /* التذييل */
+        .footer {
+            margin-top: 45px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .footer strong {
+            color: var(--primary-accent);
+            display: block;
+            margin-top: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* مؤشر الموسيقى */
+        .music-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.3);
+            z-index: 5;
+            transition: opacity 1s;
+        }
+
+        /* الأنيميشن */
+        @keyframes fadeUp { to { transform: translateY(0); opacity: 1; } }
+        @keyframes slideIn { to { transform: translateX(0); opacity: 1; } }
+
+        .rule-item:nth-child(1) { animation-delay: 0.3s; }
+        .rule-item:nth-child(2) { animation-delay: 0.5s; }
+        .rule-item:nth-child(3) { animation-delay: 0.7s; }
+        .rule-item:nth-child(4) { animation-delay: 0.9s; }
+        .rule-item:nth-child(5) { animation-delay: 1.1s; }
+
+        @media (max-width: 480px) {
+            .container { width: 92%; padding: 30px 20px; }
+            .header h1 { font-size: 1.5rem; }
+            .rule-text { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="container" id="card">
+        <div class="header">
+            <h1>The soim<br><span>ذا سويم</span></h1>
+        </div>
+        <div class="divider"></div>
+
+        <ul class="rules-list">
+            <li class="rule-item">
+                <span class="rule-number">01</span>
+                <span class="rule-text">ممنوع مشاركة روابط او ملفات من خارج المجموعة نهائياً.</span>
+            </li>
+            <li class="rule-item">
+                <span class="rule-number">02</span>
+                <span class="rule-text">يُمنع تمامًا السب أو القذف أو التطرق إلى مواضيع العنصرية، الطائفية، الدين، أو السياسة.</span>
+            </li>
+            <li class="rule-item">
+                <span class="rule-number">03</span>
+                <span class="rule-text warning-text">من يغادر المجموعة يتم حظره لمدة 5 أيام فوراً.</span>
+            </li>
+            <li class="rule-item">
+                <span class="rule-number">04</span>
+                <span class="rule-text">ممنوع "السبام" (Spam) أو إرسال الرسائل المكررة المزعجة.</span>
+            </li>
+            <li class="rule-item">
+                <span class="rule-number">05</span>
+                <span class="rule-text warning-text">نظام التحذيرات: من يحصل على (5 تحذيرات) يُحظر من المجموعة نهائياً.</span>
+            </li>
+        </ul>
+
+        <div class="footer">
+            مع خالص الاحترام
+            <strong>إدارة ذا سويم</strong>
+        </div>
+    </div>
+
+    <div class="music-hint" id="musicHint">اضغط في أي مكان لتشغيل الموسيقى</div>
+
+    <script>
+        /* -----------------------------------
+           سكريبت البطاقة ثلاثية الأبعاد
+        ----------------------------------- */
+        const card = document.getElementById('card');
+
+        document.addEventListener('mousemove', (e) => {
+            if (window.innerWidth > 768) {
+                let xAxis = (window.innerWidth / 2 - e.pageX) / 35;
+                let yAxis = (window.innerHeight / 2 - e.pageY) / 35;
+                card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+            }
+        });
+
+        document.addEventListener('mouseleave', () => {
+            card.style.transform = `rotateY(0deg) rotateX(0deg)`;
+            card.style.transition = 'all 0.5s ease';
+        });
+
+        document.addEventListener('mouseenter', () => {
+            card.style.transition = 'none';
+        });
+
+        /* -----------------------------------
+           سكريبت الموسيقى العشوائية
+        ----------------------------------- */
+        // قائمة روابط موسيقى هادئة (Royalty Free)
+        const playlist = [
+            "https://cdn.pixabay.com/audio/2022/02/07/audio_125b90c905.mp3", // Ambient Piano
+            "https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3", // Lo-fi Chill
+            "https://cdn.pixabay.com/audio/2021/11/25/audio_91b83f5d32.mp3"  // Soft Atmospheric
+        ];
+
+        // اختيار أغنية عشوائية
+        const randomTrack = playlist[Math.floor(Math.random() * playlist.length)];
+        const audio = new Audio(randomTrack);
+        audio.loop = true; // تكرار الموسيقى
+        audio.volume = 0.4; // خفض الصوت ليكون خلفية هادئة
+
+        // تشغيل الموسيقى عند أول تفاعل (لأن المتصفحات تمنع التشغيل التلقائي الصامت)
+        function playMusic() {
+            if(audio.paused) {
+                audio.play().then(() => {
+                    // إخفاء التنبيه عند بدء التشغيل
+                    const hint = document.getElementById('musicHint');
+                    hint.style.opacity = '0';
+                    setTimeout(() => hint.remove(), 1000);
+                }).catch(e => console.log("Audio play failed (waiting for interaction)"));
+            }
+            // إزالة مستمع الحدث بعد التشغيل الأول
+            document.body.removeEventListener('click', playMusic);
+            document.body.removeEventListener('touchstart', playMusic);
+        }
+
+        document.body.addEventListener('click', playMusic);
+        document.body.addEventListener('touchstart', playMusic);
+
+    </script>
+
+</body>
+</html>
